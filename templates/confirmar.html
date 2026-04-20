@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto mt-5 border-danger shadow" style="max-width: 450px;">
+    <div class="card-body text-center p-4">
+        <h2 class="text-danger mb-3">⚠️ ¿Estás seguro?</h2>
+        <p class="mb-4">Estás a punto de eliminar el libro:<br><strong class="fs-5">"{{ libro.titulo }}"</strong></p>
+        <div class="d-grid gap-2">
+            <a href="{{ url_for('eliminar', id_libro=libro.id) }}" class="btn btn-danger">Sí, eliminar permanentemente</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar y volver</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

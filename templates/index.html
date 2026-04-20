@@ -1,121 +1,40 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblioteca Pro</title>
-    <!-- Bootstrap 5 CSS con enlace de respaldo -->
-    <link href="https://jsdelivr.net" rel="stylesheet">
-    <style>
-        :root {
-            --primary-dark: #1a252f;
-            --accent-color: #3498db;
-        }
-        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+{% extends "base.html" %}
 
-        /* Navbar estilizada */
-        .navbar { background-color: var(--primary-dark) !important; padding: 1rem; }
-        .navbar-brand { font-weight: bold; color: white !important; }
-
-        /* Botón agregar */
-        .btn-add {
-            background-color: var(--accent-color);
-            color: white;
-            border-radius: 8px;
-            font-weight: 600;
-            text-decoration: none;
-            padding: 8px 20px;
-        }
-        .btn-add:hover { background-color: #2980b9; color: white; }
-
-        /* Contenedor de búsqueda */
-        .search-container {
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            margin-top: -30px;
-            position: relative;
-            z-index: 10;
-        }
-
-        /* Tarjetas de libros */
-        .book-card {
-            border: none;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            border-left: 5px solid var(--accent-color);
-        }
-        .book-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
-
-        .empty-state { padding: 80px 20px; text-align: center; color: #95a5a6; }
-    </style>
-</head>
-<body>
-
-<nav class="navbar navbar-expand-lg mb-5">
-    <div class="container">
-        <span class="navbar-brand">📚 Biblioteca Personal Pro</span>
-        <a href="/agregar" class="btn-add">+ Agregar Nuevo Libro</a>
-    </div>
-</nav>
-
-<div class="container">
-    <!-- Barra de Búsqueda -->
-    <div class="row justify-content-center mb-5">
-        <div class="col-md-10">
-            <div class="search-container">
-                <form action="/buscar" method="GET" class="row g-3">
-                    <div class="col-md-3">
-                        <select name="criterio" class="form-select border-0 bg-light">
-                            <option value="titulo">Título</option>
-                            <option value="autor">Autor</option>
-                            <option value="genero">Género</option>
-                        </select>
-                    </div>
-                    <div class="col-md-7">
-                        <input type="text" name="valor" class="form-control border-0 bg-light" placeholder="¿Qué libro buscas hoy?">
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-dark w-100">Buscar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Lista de Libros -->
-    <div class="row g-4">
-        {% for libro in libros %}
-        <div class="col-md-4">
-            <div class="card h-100 book-card shadow-sm">
-                <div class="card-body">
-                    <div class="mb-2">
-                        <span class="badge {% if 'leído' in libro.estado.lower() %}bg-success{% else %}bg-warning text-dark{% endif %}">
-                            {{ libro.estado }}
-                        </span>
-                    </div>
-                    <h5 class="card-title fw-bold">{{ libro.titulo }}</h5>
-                    <p class="card-text text-muted mb-1"><strong>Autor:</strong> {{ libro.autor }}</p>
-                    <p class="card-text text-muted small"><strong>Género:</strong> {{ libro.genero }}</p>
-                </div>
-                <div class="card-footer bg-white border-0 d-flex justify-content-between pb-3">
-                    <a href="/editar/{{ libro.id }}" class="btn btn-sm btn-outline-secondary">Editar</a>
-                    <a href="/eliminar/{{ libro.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar libro?')">Eliminar</a>
-                </div>
-            </div>
-        </div>
-        {% else %}
-        <!-- Estado Vacío -->
-        <div class="col-12 empty-state">
-            <img src="https://flaticon.com" width="100" class="mb-3" style="opacity: 0.2;">
-            <h3>No hay libros en tu estante</h3>
-            <p>Tu biblioteca está lista para crecer. ¡Añade tu primer ejemplar!</p>
-        </div>
-        {% endfor %}
-    </div>
+{% block content %}
+<div class="search-container">
+    <form action="{{ url_for('buscar') }}" method="GET" style="display: flex; gap: 10px; width: 100%;">
+        <select name="criterio">
+            <option value="titulo">Título</option>
+            <option value="autor">Autor</option>
+            <option value="genero">Género</option>
+        </select>
+        <input type="text" name="valor" placeholder="¿Qué libro buscas hoy?" style="flex-grow: 1;">
+        <button type="submit" class="btn-buscar">Buscar</button>
+    </form>
 </div>
 
-<script src="https://jsdelivr.net"></script>
-</body>
-</html>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+    {% for libro in libros %}
+    <div style="border: 1px solid #eee; padding: 20px; border-radius: 10px; position: relative; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+        <span style="font-size: 0.7rem; text-transform: uppercase; color: #3498db; font-weight: bold;">{{ libro.genero }}</span>
+        <h3 style="margin: 10px 0 5px 0; color: #2c3e50;">{{ libro.titulo }}</h3>
+        <p style="margin: 0; color: #7f8c8d; font-size: 0.9rem;"><strong>Autor:</strong> {{ libro.autor }}</p>
+
+        <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; background: {{ '#d4edda' if 'leído' in libro.estado.lower() else '#fff3cd' }}; color: {{ '#155724' if 'leído' in libro.estado.lower() else '#856404' }};">
+                {{ libro.estado }}
+            </span>
+            <div>
+                <a href="{{ url_for('editar', id_libro=libro.id) }}" style="text-decoration: none; color: #3498db; font-size: 0.8rem; margin-right: 10px;">Editar</a>
+                <a href="{{ url_for('eliminar_confirmar', id_libro=libro.id) }}" style="text-decoration: none; color: #e74c3c; font-size: 0.8rem;">Eliminar</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-msg" style="grid-column: 1 / -1;">
+        <h3 style="color: #bdc3c7;">No hay libros en tu estante</h3>
+        <p>Tu biblioteca está lista para crecer. ¡Añade tu primer ejemplar!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
